@@ -14,8 +14,8 @@ public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "developer_id",
-            insertable = false)
+    // insertable=false was blocking Hibernate from assigning the generated key
+    @Column(name = "developer_id")
     private Long developerId;
 
 //    @EmbeddedId
@@ -202,6 +202,9 @@ public class Developer {
     }
 
     public int getActiveProjectCount() {
+        if(projectsOwned == null) {
+            return 0;
+        }
         return projectsOwned.size();
     }
 }

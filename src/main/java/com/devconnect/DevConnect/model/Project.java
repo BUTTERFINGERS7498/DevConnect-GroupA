@@ -36,7 +36,8 @@ public class Project {
     @Column(name = "github_url")
     private String githubUrl;
 
-    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL)
+    // orphanRemoval so a member we drop from the list actually gets deleted
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<ProjectMember> members;
 
