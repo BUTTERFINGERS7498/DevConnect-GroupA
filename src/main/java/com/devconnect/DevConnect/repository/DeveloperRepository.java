@@ -51,7 +51,8 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      *   - Joins on the skills collection
      *   - Filters where skill name matches (case insensitive)
      */
-    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s) = LOWER(:skillName)")
+    // LOWER(s) compared the Skill entity itself — we need the name field
+    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skillName)")
     public List<Developer> getDeveloperBySkill(@Param("skillName") String skill);
 
     /**
@@ -61,5 +62,12 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
     @Query(value = "SELECT COUNT(*) FROM developers WHERE email = :email AND " +
             "phone_number = :phoneNumber", nativeQuery = true)
     Optional<Developer> findByEmailAndPhoneNumber(String email, String phoneNumber);
+
+    /**
+     * Used on PUT/PATCH so we don't flag the same developer as a duplicate of themselves.
+     */
+    boolean existsByEmailAndDeveloperIdNot(String email, Long developerId);
+
+    boolean existsByPhoneNumberAndDeveloperIdNot(String phoneNumber, Long developerId);
 
 }
